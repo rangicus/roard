@@ -1,0 +1,17 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Water Tracking
+
+model WaterLog {
+  id   String   @id @default(uuid())
+  date DateTime @default(now())
+
+  ounces Float
+}

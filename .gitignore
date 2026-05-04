@@ -18,6 +18,7 @@
 /out/
 
 # production
+/generated/prisma
 /build
 
 # misc
