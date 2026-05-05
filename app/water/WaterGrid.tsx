@@ -4,14 +4,14 @@ import React from "react";
 
 import GenericCard from "@/components/GenericCard";
 import MetricCard from "@/components/MetricCard";
-import { getSettingFloat } from "@/lib/settings";
-import { prisma } from "@/lib/prisma";
+import { getTodaysWaterLogStats } from "./page";
 
 // Main Component
 
 export default function WaterGrid () {
     return (
-        <React.Suspense fallback={<WaterGridSkeleton />}>
+        // <Skeleton />
+        <React.Suspense fallback={<Skeleton />}>
             <WaterGridAsync />
         </React.Suspense>
     );
@@ -20,26 +20,16 @@ export default function WaterGrid () {
 async function WaterGridAsync () {
     "use server";
 
-    const ouncesPerOrange = await getSettingFloat(`OrangeWaterOunces`);
-
-    // Goal
-    const goal = await getSettingFloat(`WaterGoal`);
-    const goalText = goal.toFixed(2) + ` fl oz`;
+    const stats = await getTodaysWaterLogStats();
+    const goalText = stats.goal.toFixed(2) + ` fl oz`; // Goal
 
     // Intake
-    const waterLogs = await prisma.waterLog.findMany();
-    const total = waterLogs.reduce((sum, log) => sum + log.ounces, 0);
-    const totalText = total.toFixed(2) + ` fl oz`;
-
-    const totalPercentage = Math.max(0, total / goal);
-    const totalPercentageText = (totalPercentage * 100).toFixed(2) + `%`;
+    const totalText = stats.current.toFixed(2) + ` fl oz`;
+    const totalPercentageText = (stats.progress * 100).toFixed(2) + `%`;
 
     // Remaining
-    const remaining = Math.max(0, goal - total);
-    const remainingText = remaining.toFixed(2) + ` fl oz`;
-
-    const remainingOrange = Math.ceil(remaining / ouncesPerOrange);
-    const remainingOrangeText = `/ ${remainingOrange}`;
+    const remainingText = stats.remaining.toFixed(2) + ` fl oz`;
+    const remainingOrangeText = `/ ${stats.remainingOrange}`;
 
     // Rendering
     return (
@@ -61,7 +51,7 @@ async function WaterGridAsync () {
                 <p className="text-sm font-medium">Remaining</p>
                 <div className="flex items-baseline gap-2 mt-2">
                     <h3 className="text-2xl font-bold">{remainingText}</h3>
-                    {remainingOrange > 0 && (
+                    {stats.remainingOrange > 0 && (
                         <span className="text-xs font-medium text-orange-400">{remainingOrangeText}</span>
                     )}
                 </div>
@@ -70,12 +60,12 @@ async function WaterGridAsync () {
     );
 }
 
-function WaterGridSkeleton () {
+function Skeleton () {
     return (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="p-6 bg-light dark:bg-dim rounded-lg animate-pulse" />
-            <div className="p-6 bg-light dark:bg-dim rounded-lg animate-pulse" />
-            <div className="p-6 bg-light dark:bg-dim rounded-lg animate-pulse" />
+            <div className="py-12 px-6 bg-light dark:bg-dim rounded-lg animate-pulse" />
+            <div className="py-12 px-6 bg-light dark:bg-dim rounded-lg animate-pulse" />
+            <div className="py-12 px-6 bg-light dark:bg-dim rounded-lg animate-pulse" />
         </div>
     );
 }

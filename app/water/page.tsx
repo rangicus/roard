@@ -6,6 +6,7 @@ import z from "zod";
 
 import GenericCard from "@/components/GenericCard";
 import { StringToNumberCodec } from "@/lib/codec";
+import { getSettingFloat } from "@/lib/settings";
 import WaterHistory from "./WaterHistory";
 import { prisma } from "@/lib/prisma";
 import WaterGrid from "./WaterGrid";
@@ -15,6 +16,40 @@ import WaterGrid from "./WaterGrid";
 const CreateWaterLogSchema = z.object({
     ounces: StringToNumberCodec,
 });
+
+// Functions
+
+export async function getTodaysWaterLogStats () {
+    "use server";
+    
+    const ouncesPerOrange = await getSettingFloat(`OrangeWaterOunces`);
+
+    // Goal
+    const goal = await getSettingFloat(`WaterGoal`);
+
+    // Intake
+    const waterLogs = await prisma.waterLog.findMany();
+    const current = waterLogs
+        .filter((x) => {
+            const now = new Date();
+            if (now.getDate() !== x.date.getDate()) return false;
+            if (now.getMonth() !== x.date.getMonth()) return false;
+            if (now.getFullYear() !== x.date.getFullYear()) return false;
+            return true;
+        })
+        .reduce((sum, log) => sum + log.ounces, 0);
+    const progress = Math.max(0, current / goal);
+
+    // Remaining
+    const remaining = Math.max(0, goal - current);
+    const remainingOrange = Math.ceil(remaining / ouncesPerOrange);
+
+    return {
+        current, goal,
+        remaining, remainingOrange,
+        progress,
+    };
+}
 
 // Server Actions
 
