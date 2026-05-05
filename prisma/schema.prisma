@@ -15,3 +15,8 @@ model WaterLog {
 
   ounces Float
 }
+
+model SettingFloat {
+  id    String @id
+  value Float
+}

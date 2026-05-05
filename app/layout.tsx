@@ -1,6 +1,7 @@
 // Imports
 
 import { Inter } from "next/font/google";
+import Link from "next/link";
 
 import "./globals.css";
 
@@ -19,8 +20,8 @@ export default function RootLayout ({ children }: { children: React.ReactNode })
 					<aside className="w-64 border-r border-dim p-6 flex flex-col gap-4">
 						<h1 className="text-xl font-bold tracking-tight text-bright">roard</h1>
 						<nav className="flex flex-col gap-2">
-							<a href="/" className="p-2 hover:bg-dim rounded-md">Home</a>
-							<a href="#" className="p-2 hover:bg-dim rounded-md">Water</a>
+							<Link href="/" className="p-2 hover:bg-dim rounded-md">Home</Link>
+							<Link href="/water" className="p-2 hover:bg-dim rounded-md">Water</Link>
 						</nav>
 					</aside>
 

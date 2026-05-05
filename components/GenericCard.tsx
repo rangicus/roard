@@ -4,6 +4,10 @@ import React from "react";
 
 // Main Component
 
+/**
+ * bg-dim
+ * border-light
+ */
 export default function GenericCard (props: {
     children?: React.ReactNode;
 }) {
