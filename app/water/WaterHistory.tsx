@@ -2,8 +2,29 @@
 
 import React from "react";
 
+import { WaterLog } from "@/generated/prisma/client";
 import GenericCard from "@/components/GenericCard";
 import { prisma } from "@/lib/prisma";
+
+// Functions
+
+function isToday (waterLog: WaterLog): boolean {
+    const now = new Date();
+    if (now.getDate() !== waterLog.date.getDate()) return false;
+    if (now.getMonth() !== waterLog.date.getMonth()) return false;
+    if (now.getFullYear() !== waterLog.date.getFullYear()) return false;
+    return true;
+}
+
+function getRowStyle (log: WaterLog) {
+    const classes = [`border-b border-bright`];
+    classes.push(
+        isToday(log)
+            ? `hover:bg-dark bg-light`
+            : `hover:bg-dark bg-dim`
+    );
+    return classes.join(` `);
+}
 
 // Main Component
 
@@ -36,7 +57,7 @@ async function WaterHistoryAsync () {
                 </thead>
                 <tbody>
                     {waterLogs.map((log) => (
-                        <tr key={log.id} className="border-b border-bright bg-light">
+                        <tr key={log.id} className={getRowStyle(log)}>
                             <td className="px-6 py-4">{log.date.toLocaleString()}</td>
                             <td className="px-6 py-4">{log.ounces.toFixed(2)}</td>
                         </tr>
