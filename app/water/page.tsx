@@ -113,3 +113,5 @@ export default function WaterPage () {
 		</section>
 	);
 }
+
+export const dynamic = `force-dynamic`;
