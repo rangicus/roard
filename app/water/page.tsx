@@ -66,7 +66,7 @@ async function createWaterLog (formData: FormData) {
     const { ounces } = result.data;
     try {
         await prisma.waterLog.create({ data: { ounces } });
-        return revalidatePath(`/water`);
+        return await revalidatePath(`/water`);
     } catch (error) {
         console.error("Error creating water log:", error);
         return;
